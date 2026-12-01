@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import i18next from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { ClipboardList, ConciergeBell, LayoutDashboard, Menu as MenuIcon, ShoppingBasket } from 'lucide-react'
+import { ClipboardList, ConciergeBell, LayoutDashboard, Menu as MenuIcon, ShoppingBasket, Sprout } from 'lucide-react'
 import { HomeView } from '@/components/HomeView'
 import { WelcomeView } from '@/components/WelcomeView'
 import { CartPanel } from '@/components/CartPanel'
 import { CheckoutView } from '@/components/CheckoutView'
 import { DemoConsole } from '@/components/DemoConsole'
+import { GardenView } from '@/components/GardenView'
 import { MenuView } from '@/components/MenuView'
 import { OrderView } from '@/components/OrderView'
 import { ServiceSheet } from '@/components/ServiceSheet'
@@ -14,6 +15,7 @@ import { TopBar } from '@/components/TopBar'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useElderlyMode } from '@/hooks/useElderlyMode'
+import { useGardenGame } from '@/hooks/useGardenGame'
 import { initialViewFromHash, useViewRoute } from '@/hooks/useViewRoute'
 import { orderReducer, initialState } from '@/state/orderReducer'
 import { products } from '@/data/menu'
@@ -37,8 +39,13 @@ function createInitialState(): AppState {
     }
   }
 
+  // preview=garden：直达菜园预览页，供设计评审/截图使用
+  if (search.get('preview') === 'garden') {
+    return { ...initialState, table: 'A08', view: 'garden', lastMessage: i18next.t('garden.preview_message') }
+  }
+
   // 深链接：直接以 #/welcome 等地址打开时，先绑定示例桌台再进入对应视图；
-  // home 无需桌台，其余流程视图（welcome/menu/order/checkout）需要桌台上下文。
+  // home 无需桌台，其余流程视图（welcome/menu/garden/order/checkout）需要桌台上下文。
   if (requestedView && requestedView !== 'home') {
     return { ...initialState, table: 'A08', view: requestedView }
   }
@@ -50,6 +57,7 @@ export default function App() {
   const { t, i18n } = useTranslation()
   const [state, dispatch] = useReducer(orderReducer, undefined, createInitialState)
   const { enabled: elderly, toggle: toggleElderly } = useElderlyMode()
+  const garden = useGardenGame()
   const [serviceOpen, setServiceOpen] = useState(false)
   const [consoleOpen, setConsoleOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
@@ -126,6 +134,16 @@ export default function App() {
         </main>
       )}
 
+      {state.view === 'garden' && (
+        <main className="mx-auto max-w-7xl px-4 py-5 pb-28 lg:px-6 lg:py-7 lg:pb-8">
+          <GardenView
+            game={garden}
+            onBackToMenu={() => changeView('menu')}
+            onMessage={(message) => dispatch({ type: 'SET_MESSAGE', message })}
+          />
+        </main>
+      )}
+
       {state.view === 'order' && (
         <OrderView
           items={state.orderItems}
@@ -133,11 +151,12 @@ export default function App() {
           onAddMore={() => changeView('menu')}
           onCancel={(uid) => dispatch({ type: 'REQUEST_CANCEL', uid })}
           onCheckout={() => changeView('checkout')}
+          onGarden={() => changeView('garden')}
         />
       )}
 
       {state.view === 'checkout' && (
-        <CheckoutView items={state.orderItems} paid={state.paid} onPay={() => dispatch({ type: 'PAY' })} onBack={() => changeView('order')} />
+        <CheckoutView items={state.orderItems} paid={state.paid} onPay={() => dispatch({ type: 'PAY' })} onBack={() => changeView('order')} gardenBenefits={garden.state.benefits} />
       )}
 
       <ServiceSheet open={serviceOpen} requests={state.services} onOpenChange={setServiceOpen} onCall={(service) => dispatch({ type: 'CALL_SERVICE', service })} />
@@ -169,9 +188,10 @@ export default function App() {
         )}
       </div>
 
-      <nav className="safe-bottom fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t border-charcoal-900/5 bg-white/95 px-2 pt-2 backdrop-blur lg:hidden">
+      <nav className="safe-bottom fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-charcoal-900/5 bg-white/95 px-2 pt-2 backdrop-blur lg:hidden">
         <MobileNav active={state.view === 'menu'} icon={MenuIcon} label={t('common.nav_menu')} onClick={() => changeView('menu')} />
         <MobileNav active={state.view === 'order'} icon={ClipboardList} label={t('common.nav_order')} onClick={() => changeView('order')} />
+        <MobileNav active={state.view === 'garden'} icon={Sprout} label={t('common.nav_garden')} onClick={() => changeView('garden')} />
         <MobileNav active={serviceOpen} icon={ConciergeBell} label={t('common.nav_service')} badge={waitingServices} onClick={() => setServiceOpen(true)} />
         <MobileNav active={consoleOpen} icon={LayoutDashboard} label={t('common.nav_demo')} onClick={() => setConsoleOpen(true)} />
       </nav>
