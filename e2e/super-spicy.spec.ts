@@ -91,9 +91,10 @@ test.describe('超级辣锅底选项 - E2E 验收测试', () => {
     await page.getByRole('button', { name: '超级辣' }).click()
     await expect(page.getByText('风险提示')).toBeVisible()
     // Click the risk warning overlay (last data-state=open overlay = risk warning's overlay)
-    // Use force:true to bypass actionability checks since overlay intercepts events by design
+    // Use force:true to bypass actionability checks since overlay intercepts events by design.
+    // 点击点避开顶边与居中弹窗内容：遮罩入场动画有 8px translateY，点在边缘可能落到下层遮罩。
     const overlay = page.locator('[data-state="open"][aria-hidden="true"]').last()
-    await overlay.click({ force: true, position: { x: 5, y: 5 } })
+    await overlay.click({ force: true, position: { x: 20, y: 120 } })
     // Dialog closed
     await expect(page.getByText('风险提示')).not.toBeVisible()
     // 微辣 still selected, 超级辣 not selected

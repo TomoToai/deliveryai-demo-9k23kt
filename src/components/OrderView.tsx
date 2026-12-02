@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Check, ChefHat, ChevronRight, Clock3, Plus, ReceiptText, RotateCcw, UtensilsCrossed } from 'lucide-react'
+import { ArrowRight, Check, ChefHat, ChevronRight, Clock3, Plus, ReceiptText, RotateCcw, Sprout, UtensilsCrossed } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { money } from '@/lib/utils'
 import type { OrderItem, OrderStage } from '@/types'
@@ -19,9 +19,10 @@ interface OrderViewProps {
   onAddMore: () => void
   onCancel: (uid: string) => void
   onCheckout: () => void
+  onGarden: () => void
 }
 
-export function OrderView({ items, stage, onAddMore, onCancel, onCheckout }: OrderViewProps) {
+export function OrderView({ items, stage, onAddMore, onCancel, onCheckout, onGarden }: OrderViewProps) {
   const { t } = useTranslation()
   const total = items.filter((item) => item.cancelState !== 'approved').reduce((sum, item) => sum + item.price * item.quantity, 0)
 
@@ -53,6 +54,14 @@ export function OrderView({ items, stage, onAddMore, onCancel, onCheckout }: Ord
           <Button onClick={onCheckout} className="mt-4 w-full"><ReceiptText size={17} />{t('order.checkout')}</Button>
         </section>
       </div>
+
+      <section className="mt-5 flex flex-col gap-3 rounded-3xl border border-amber-400/30 bg-amber-100/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="rounded-xl bg-white p-2 text-amber-500"><Sprout size={20} /></span>
+          <div><p className="font-bold text-charcoal-900">{t('order.garden_cta_title')}</p><p className="mt-1 text-sm text-charcoal-500">{t('order.garden_cta_desc')}</p></div>
+        </div>
+        <Button variant="outline" onClick={onGarden}>{t('order.garden_cta_button')}<ArrowRight size={16} /></Button>
+      </section>
     </main>
   )
 }

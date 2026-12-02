@@ -45,5 +45,6 @@
 - 是否覆盖需求正反两类路径（如超级辣弹提示、其它辣度不弹）。
 - 改样式/文案时是否破坏既有基于 class/文案的 E2E 断言；zh/en 文案是否同步；新增 localStorage key 是否遵循 try/catch 降级。
 - 是否触及 [../AGENTS.md](../AGENTS.md) 的“不要做”；目录结构、色板或约定变化时同步更新文档。
-- 按报错来源选命令：类型/构建用 `npm run build` 或 `npx tsc -b --noEmit`；静态规范用 `npm run lint`；交互回归用 `npx playwright test`；不用构建命令排查 E2E 行为问题。
+- 按报错来源选命令：类型/构建用 `npm run build` 或 `npx tsc -b --noEmit`；静态规范用 `npm run lint`；纯函数逻辑用 `npm run test:unit`（Vitest，node 环境、不启动浏览器）；交互回归用 `npx playwright test`；不用构建命令排查 E2E 行为问题。
+- 单测覆盖边界与反例（守卫失败、坏数据回退、跨天重置），E2E 覆盖用户可见交互与路由；两者不重复堆叠同一断言。
 - 无依赖的只读命令（`git status`、`git log`、`rg -n`、读配置）合并到同一轮并行调用，减少串行往返。
