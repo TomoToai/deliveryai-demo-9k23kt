@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Check, ChevronRight, MapPin, QrCode, Sparkles, Users } from 'lucide-react'
+import { Check, ChevronRight, MapPin, QrCode, Sparkles, TreePine, Users } from 'lucide-react'
 import hotpot from '@/assets/hotpot.jpg'
 import { Button } from '@/components/ui/button'
 
@@ -10,14 +10,25 @@ const tableOptions = [
   { code: 'D03', areaKey: 'bind.area.window', seats: 6 },
 ]
 
-interface HomeViewProps { onBind: (table: string) => void }
+interface HomeViewProps {
+  onBind: (table: string) => void
+  onOpenXmas: () => void
+}
 
-export function HomeView({ onBind }: HomeViewProps) {
+export function HomeView({ onBind, onOpenXmas }: HomeViewProps) {
   const { t } = useTranslation()
   return (
     <main className="relative min-h-screen overflow-hidden bg-rice-100 paper-noise">
       <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-chili-100 blur-3xl" />
       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-100 blur-3xl" />
+      <button
+        onClick={onOpenXmas}
+        className="group absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-charcoal-900 px-3.5 py-2 font-mono text-[10px] font-bold tracking-[0.18em] text-emerald-300 shadow-float transition hover:border-emerald-300/70 hover:text-white sm:right-8 sm:top-6"
+        aria-label={t('xmas.entry_aria')}
+      >
+        <TreePine size={14} className="transition group-hover:-translate-y-0.5" />
+        BINARY XMAS
+      </button>
       <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-2 lg:px-10">
         <section className="animate-rise">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-chili-500/20 bg-white/80 px-3 py-2 text-xs font-bold text-chili-600 shadow-sm">

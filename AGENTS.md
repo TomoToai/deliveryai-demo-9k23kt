@@ -9,6 +9,8 @@
 
 主流程视图状态机：`home → welcome → menu → order → checkout`。视图经 hash 路由与 URL 一一对应（`#/home`、`#/welcome`、`#/menu`、`#/order`、`#/checkout`），支持深链接与浏览器前进/后退；选用 hash 模式（非 History 模式）以兼容 Vite `base './'` 与 GitHub Pages 子路径部署。
 
+另有独立节日展示页 `xmas`（`#/xmas`），由 `XmasView` + `BinaryTreeScene` 实现：Canvas 绘制 0/1 二进制圣诞树、代码雨、灯光粒子与点击爆发，不依赖桌台上下文，可从首页右上角 `BINARY XMAS` 入口直达。
+
 ## 技术栈
 
 React 18 · TypeScript ~5.6 · Vite 6 · Tailwind CSS 3.4 · Radix UI（Dialog）· lucide-react · class-variance-authority · i18next（中/英）· Playwright（E2E）。状态用 `useReducer` 内存态管理；ESM；路径别名 `@` → `src/`。
@@ -27,7 +29,7 @@ src/
 ├── hooks/useElderlyMode.ts# 老人模式：localStorage + html.elderly
 ├── hooks/useViewRoute.ts  # 视图 ↔ URL hash 双向同步（含深链接/非法地址纠正）
 ├── lib/utils.ts           # cn（类名合并）、money（¥ 格式化）
-├── components/            # 页面组件（HomeView/WelcomeView/MenuView/OrderView/CheckoutView 对应各视图）；通用件在 components/ui/（button、dialog）
+├── components/            # 页面组件（HomeView/WelcomeView/MenuView/OrderView/CheckoutView/XmasView 对应各视图）；XmasView 的 Canvas 场景在 BinaryTreeScene.tsx；通用件在 components/ui/（button、dialog）
 └── assets/                # hotpot/broth/beef/vegetables 图片
 e2e/super-spicy.spec.ts    # 超级辣风险提示 E2E 验收
 e2e/view-routing.spec.ts   # 视图 URL hash 路由 E2E 验收
@@ -36,7 +38,7 @@ tailwind.config.js         # 自定义色板；vite.config.ts 配 base './' 与 
 playwright.config.ts       # E2E 配置
 ```
 
-> 页面级视图组件统一以 `*View.tsx` 命名，文件名与视图状态一一对应（`home`→`HomeView`、`welcome`→`WelcomeView`…）。新增视图时同步：`ViewName` 类型、`useViewRoute` 的 `VIEWS`、对应 `*View.tsx` 组件。
+> 页面级视图组件统一以 `*View.tsx` 命名，文件名与视图状态一一对应（`home`→`HomeView`、`welcome`→`WelcomeView`、`xmas`→`XmasView`…）。新增视图时同步：`ViewName` 类型、`useViewRoute` 的 `VIEWS`、对应 `*View.tsx` 组件。
 
 ## 样式约定
 

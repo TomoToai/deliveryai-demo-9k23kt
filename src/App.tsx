@@ -11,6 +11,7 @@ import { MenuView } from '@/components/MenuView'
 import { OrderView } from '@/components/OrderView'
 import { ServiceSheet } from '@/components/ServiceSheet'
 import { TopBar } from '@/components/TopBar'
+import { XmasView } from '@/components/XmasView'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useElderlyMode } from '@/hooks/useElderlyMode'
@@ -37,6 +38,11 @@ function createInitialState(): AppState {
     }
   }
 
+  // 节日页为独立展示页，不依赖桌台上下文，可深链接直达
+  if (requestedView === 'xmas') {
+    return { ...initialState, view: 'xmas' }
+  }
+
   // 深链接：直接以 #/welcome 等地址打开时，先绑定示例桌台再进入对应视图；
   // home 无需桌台，其余流程视图（welcome/menu/order/checkout）需要桌台上下文。
   if (requestedView && requestedView !== 'home') {
@@ -56,14 +62,14 @@ export default function App() {
   const cartTotal = state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const waitingServices = state.services.filter((service) => service.status === 'waiting').length
 
-  // 视图 ↔ URL hash 双向同步；未绑定桌台时只有 home 可达，其余地址回落到 home
-  const canView = useCallback((view: ViewName) => view === 'home' || !!state.table, [state.table])
+  // 视图 ↔ URL hash 双向同步；未绑定桌台时只有 home 与节日页可达，其余地址回落到 home
+  const canView = useCallback((view: ViewName) => view === 'home' || view === 'xmas' || !!state.table, [state.table])
   const navigate = useCallback((view: ViewName) => dispatch({ type: 'SET_VIEW', view }), [])
   useViewRoute(state.view, { onNavigate: navigate, canView })
 
   useEffect(() => {
     document.documentElement.lang = i18n.language === 'zh' ? 'zh-CN' : 'en'
-    document.title = t('common.title')
+    document.title = state.view === 'xmas' ? `${t('xmas.title')} · ${t('xmas.subtitle')}` : t('common.title')
     const metaDesc = document.querySelector('meta[name="description"]')
     if (metaDesc) metaDesc.setAttribute('content', t('common.meta_desc'))
     try {
@@ -71,7 +77,7 @@ export default function App() {
     } catch {
       // localStorage 不可用时降级为内存态，不报错不阻塞
     }
-  }, [i18n.language, t])
+  }, [i18n.language, state.view, t])
 
   const changeView = (view: ViewName) => dispatch({ type: 'SET_VIEW', view })
   const submitOrder = () => {
@@ -86,8 +92,17 @@ export default function App() {
     dispatch({ type: 'SET_MESSAGE', message: elderly ? '已切换为常规模式' : '已切换为老人模式' })
   }
 
+  if (state.view === 'xmas') {
+    return <XmasView onBack={() => dispatch({ type: 'SET_VIEW', view: 'home' })} />
+  }
+
   if (state.view === 'home' || !state.table) {
-    return <HomeView onBind={(table) => dispatch({ type: 'BIND_TABLE', table })} />
+    return (
+      <HomeView
+        onBind={(table) => dispatch({ type: 'BIND_TABLE', table })}
+        onOpenXmas={() => dispatch({ type: 'SET_VIEW', view: 'xmas' })}
+      />
+    )
   }
 
   if (state.view === 'welcome') {

@@ -37,4 +37,33 @@ html * {
     background-size: 12px 12px;
   }
   .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  /* 二进制圣诞树：CRT 扫描线、暗角与缓慢下移的扫描光束 */
+  .xmas-scanlines {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(180, 255, 230, .09) 0px,
+      rgba(180, 255, 230, .09) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: overlay;
+    opacity: .45;
+  }
+  .xmas-vignette {
+    background-image: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, .55) 100%);
+  }
+  .xmas-scanbeam {
+    background: linear-gradient(to bottom, transparent, rgba(120, 255, 200, .08), transparent);
+    animation: xmas-scan 9s linear infinite;
+  }
+}
+
+@keyframes xmas-scan {
+  0% { transform: translateY(-120%); }
+  100% { transform: translateY(620%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-scanbeam { animation: none; }
 }
