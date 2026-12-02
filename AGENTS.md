@@ -11,7 +11,7 @@
 
 ## 技术栈
 
-React 18 · TypeScript ~5.6 · Vite 6 · Tailwind CSS 3.4 · Radix UI（Dialog）· lucide-react · class-variance-authority · i18next（中/英）· Playwright（E2E）。状态用 `useReducer` 内存态管理；ESM；路径别名 `@` → `src/`。
+React 18 · TypeScript ~5.6 · Vite 6 · Tailwind CSS 3.4 · Radix UI（Dialog）· lucide-react · class-variance-authority · i18next（中/英）· Vitest（单元测试）· Playwright（E2E）。状态用 `useReducer` 内存态管理；ESM；路径别名 `@` → `src/`。
 
 ## 目录结构
 
@@ -24,8 +24,10 @@ src/
 ├── index.css              # 基础样式、老人模式、过渡、自定义 utilities
 ├── state/orderReducer.ts  # 订单/购物车/服务/售罄/支付 reducer
 ├── state/gardenReducer.ts # 菜园小游戏状态：播种/浇水/收获/兑换/每日任务（含 localStorage 校验）
+├── state/gardenReducer.test.ts # 菜园纯函数单测：时间计算/reducer 守卫/持久化校验
 ├── data/menu.ts           # 菜品/分类/桌台静态数据
 ├── data/garden.ts         # 作物/权益/每日任务静态配置
+├── data/garden.test.ts    # 菜园静态配置数值一致性单测
 ├── hooks/useElderlyMode.ts# 老人模式：localStorage + html.elderly
 ├── hooks/useGardenGame.ts # 菜园游戏动作与持久化 hook
 ├── hooks/useViewRoute.ts  # 视图 ↔ URL hash 双向同步（含深链接/非法地址纠正）
@@ -38,6 +40,7 @@ e2e/view-routing.spec.ts   # 视图 URL hash 路由 E2E 验收
 index.html                 # 入口，含初始化语言的内联脚本
 tailwind.config.js         # 自定义色板；vite.config.ts 配 base './' 与 @ 别名
 playwright.config.ts       # E2E 配置
+vitest.config.ts           # 单元测试配置（node 环境、@ 别名）
 ```
 
 > 页面级视图组件统一以 `*View.tsx` 命名，文件名与视图状态一一对应（`home`→`HomeView`、`welcome`→`WelcomeView`…）。新增视图时同步：`ViewName` 类型、`useViewRoute` 的 `VIEWS`、对应 `*View.tsx` 组件。
@@ -63,6 +66,7 @@ playwright.config.ts       # E2E 配置
 - 样式只用 Tailwind 类名，不用 CSS Modules / styled-components。
 - 新增 i18n 文案在 `src/i18n.ts` 的 zh/en 两处同步添加，按功能分组（`common.`、`menu.`、`cart.`、`order.` 等）。
 - 新增 `localStorage` 持久化一律 `try/catch` 包裹，不可用时降级内存态；现有 key：`i18nextLng`、`elderly-mode`（`true`/`false`）、`garden-state-v1`（菜园游戏状态，含版本与最小校验）。
+- 单元测试与源码同目录，命名 `*.test.ts`，使用 Vitest 覆盖纯函数（reducer/时间计算/持久化校验/静态配置）；React 交互与路由走 Playwright E2E。
 - 需要在 React 挂载前设置 html 属性/class 时，扩展 `index.html` 的内联脚本。
 - npm 源默认走 `https://registry.npmmirror.com`（见根目录与 `server/.npmrc`）。
 
@@ -74,6 +78,7 @@ playwright.config.ts       # E2E 配置
 | `npm run build` | `tsc -b && vite build`，产物到 `dist/` |
 | `npm run lint` | ESLint，零警告通过 |
 | `npx tsc -b --noEmit` | 仅类型检查 |
+| `npm run test:unit` | Vitest 单元测试（纯函数，不依赖浏览器） |
 | `npx playwright test` | E2E，webServer 自动拉起 `npm run dev` |
 
 E2E 的执行约束（浏览器来源、报告路径、批量修复、不重跑等）与用例编写/自审规范见 [docs/agent-testing.md](docs/agent-testing.md)。
