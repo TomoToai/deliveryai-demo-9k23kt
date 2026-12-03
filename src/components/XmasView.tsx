@@ -44,7 +44,6 @@ export function XmasView({ onBack }: XmasViewProps) {
 
       <div className="xmas-scanlines pointer-events-none absolute inset-0 z-10" aria-hidden="true" />
       <div className="xmas-vignette pointer-events-none absolute inset-0 z-10" aria-hidden="true" />
-      <div className="xmas-scanbeam pointer-events-none absolute inset-x-0 top-0 z-10 h-1/4" aria-hidden="true" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-5 py-5 sm:px-8">
         <div className="flex items-center gap-3">
