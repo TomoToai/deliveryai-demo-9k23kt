@@ -35,7 +35,7 @@ export function XmasView({ onBack }: XmasViewProps) {
   }, [])
 
   return (
-    <main className="relative min-h-[100dvh] overflow-hidden bg-[#030a0e] text-emerald-50">
+    <main className="relative min-h-screen min-h-[100dvh] overflow-hidden bg-[#030a0e] text-emerald-50">
       <BinaryTreeScene
         burstKey={burstKey}
         ariaLabel={t('xmas.canvas_alt')}
